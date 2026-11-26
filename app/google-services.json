@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "682972562515",
+    "firebase_url": "https://android-firebase-62265-default-rtdb.firebaseio.com",
+    "project_id": "android-firebase-62265",
+    "storage_bucket": "android-firebase-62265.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:682972562515:android:52fc030f4bf500a122b2a6",
+        "android_client_info": {
+          "package_name": "io.devexpert.andriod_firebase"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "682972562515-fraali82fds190hcgt6paebq3m81l5c1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "io.devexpert.andriod_firebase",
+            "certificate_hash": "89dbbd6d0c086f94a66157adceec621c30880869"
+          }
+        },
+        {
+          "client_id": "682972562515-39gmi3hve1a76ccpkm9h6v9am930h8im.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDo46U9-WQRCfE0muqA_xMQjrkHQE3oBmY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "682972562515-39gmi3hve1a76ccpkm9h6v9am930h8im.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

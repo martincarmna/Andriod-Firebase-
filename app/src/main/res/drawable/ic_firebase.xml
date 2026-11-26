@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+
+  <!-- Left Yellow Teardrop -->
+  <path
+      android:fillColor="#FFC107"
+      android:pathData="M92.2,206.5 C68.5,210.2 64,240 64,320 C64,415 125,492 208,492 C270,492 270,424 270,424 C200,424 168,360 168,310 C168,260 196,218 196,206.5 C150,206.5 110,203.5 92.2,206.5 Z"/>
+
+  <!-- Right Red Flame Teardrop -->
+  <path
+      android:fillColor="#D22E00"
+      android:pathData="M268,16 C268,16 440,210 440,320 C440,415 365,476 270,476 C200,476 168,424 168,320 C168,210 268,16 268,16 Z"/>
+
+  <!-- Center Overlap Orange Curve -->
+  <path
+      android:fillColor="#FF9800"
+      android:pathData="M168,320 C168,380 210,440 270,476 C335,465 370,405 370,330 C370,270 330,210 268,140 C230,220 270,300 270,330 C270,380 220,430 168,320 Z"/>
+
+</vector>
