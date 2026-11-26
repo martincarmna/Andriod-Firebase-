@@ -5,4 +5,5 @@ sealed class Routes(val route: String) {
     object Register : Routes("register")
     object ForgotPassword : Routes("forgot_password")
     object Home : Routes("home")
+    object Fotos : Routes("fotos")
 }
