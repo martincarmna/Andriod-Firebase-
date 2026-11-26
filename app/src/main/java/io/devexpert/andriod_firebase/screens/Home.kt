@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -31,6 +32,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.google.firebase.analytics.FirebaseAnalytics
 import io.devexpert.andriod_firebase.ui.auth.AuthViewModel
+import io.devexpert.andriod_firebase.utils.CrashlyticsHelper
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,6 +60,7 @@ fun Home(
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     var showLogoutDialog by remember { mutableStateOf(false) }
+    var showCrashDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
     val currentUser = viewModel.currentUser
@@ -69,6 +73,16 @@ fun Home(
         else -> "Usuario"
     }
 
+    // Registrar identificación del usuario en Crashlytics cuando esté autenticado
+    LaunchedEffect(currentUser) {
+        currentUser?.uid?.let { uid ->
+            CrashlyticsHelper.setUserId(uid)
+            CrashlyticsHelper.setCustomKey("screen", "HomeScreen")
+            CrashlyticsHelper.setCustomKey("user_email", currentUser.email ?: "anonimo")
+        }
+    }
+
+    // Diálogo de confirmación para cerrar sesión
     if (showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
@@ -88,6 +102,41 @@ fun Home(
             dismissButton = {
                 TextButton(
                     onClick = { showLogoutDialog = false }
+                ) {
+                    Text("Cancelar")
+                }
+            }
+        )
+    }
+
+    // Diálogo de confirmación para prueba de Crashlytics
+    if (showCrashDialog) {
+        AlertDialog(
+            onDismissRequest = { showCrashDialog = false },
+            title = { Text(text = "Prueba Crashlytics") },
+            text = {
+                Text(text = "Se registrarán los datos del usuario, logs y llaves personalizadas en Firebase Crashlytics antes de simular un fallo deliberado en la aplicación.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showCrashDialog = false
+                        CrashlyticsHelper.triggerTestCrash(
+                            screenName = "HomeScreen",
+                            userId = currentUser?.uid
+                        )
+                    }
+                ) {
+                    Text(
+                        text = "Generar Error",
+                        color = MaterialTheme.colorScheme.error,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showCrashDialog = false }
                 ) {
                     Text("Cancelar")
                 }
@@ -129,6 +178,14 @@ fun Home(
                     )
                 },
                 actions = {
+                    // Icono de alerta colocado INMEDIATAMENTE antes del icono de cerrar sesión
+                    IconButton(onClick = { showCrashDialog = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Warning,
+                            contentDescription = "Prueba Crashlytics",
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    }
                     IconButton(onClick = { showLogoutDialog = true }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ExitToApp,
