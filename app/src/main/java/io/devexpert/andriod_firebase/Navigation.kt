@@ -8,6 +8,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.google.firebase.analytics.FirebaseAnalytics
+import io.devexpert.andriod_firebase.data.model.FeatureFlags
 import io.devexpert.andriod_firebase.screens.ForgotPasswordScreen
 import io.devexpert.andriod_firebase.screens.Home
 import io.devexpert.andriod_firebase.screens.Login
@@ -17,6 +18,7 @@ import io.devexpert.andriod_firebase.ui.auth.AuthViewModel
 @Composable
 fun Navigation(
     analytics: FirebaseAnalytics,
+    featureFlags: FeatureFlags = FeatureFlags(),
     authViewModel: AuthViewModel = viewModel(),
     modifier: Modifier = Modifier
 ) {
@@ -38,6 +40,7 @@ fun Navigation(
             Login(
                 analytics = analytics,
                 viewModel = authViewModel,
+                isGoogleLoginEnabled = featureFlags.isLoginGoogleEnabled,
                 navigateToHome = {
                     navController.navigate(Routes.Home.route) {
                         popUpTo(navController.graph.id) {
@@ -85,6 +88,7 @@ fun Navigation(
             Home(
                 analytics = analytics,
                 viewModel = authViewModel,
+                featureFlags = featureFlags,
                 navigateToLogin = {
                     navController.navigate(Routes.Login.route) {
                         popUpTo(navController.graph.id) {

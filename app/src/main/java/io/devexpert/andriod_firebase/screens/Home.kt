@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.google.firebase.analytics.FirebaseAnalytics
+import io.devexpert.andriod_firebase.data.model.FeatureFlags
 import io.devexpert.andriod_firebase.ui.auth.AuthViewModel
 import io.devexpert.andriod_firebase.utils.CrashlyticsHelper
 
@@ -56,6 +57,7 @@ import io.devexpert.andriod_firebase.utils.CrashlyticsHelper
 fun Home(
     analytics: FirebaseAnalytics,
     viewModel: AuthViewModel,
+    featureFlags: FeatureFlags = FeatureFlags(),
     navigateToLogin: () -> Unit = {}
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
@@ -170,21 +172,33 @@ fun Home(
                     }
                 },
                 title = {
-                    Text(
-                        text = userDisplayName,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp,
-                        maxLines = 1
-                    )
+                    Column {
+                        // h1: Mensaje de bienvenida configurado remotamente desde Firebase Remote Config (welcome_message)
+                        Text(
+                            text = featureFlags.welcomeMessage,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp,
+                            maxLines = 1
+                        )
+                        // h2: Identificación del usuario (aplica para sesión de invitado/anónimo y Google Sign-In)
+                        Text(
+                            text = userDisplayName,
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                            maxLines = 1
+                        )
+                    }
                 },
                 actions = {
-                    // Icono de alerta colocado INMEDIATAMENTE antes del icono de cerrar sesión
-                    IconButton(onClick = { showCrashDialog = true }) {
-                        Icon(
-                            imageVector = Icons.Default.Warning,
-                            contentDescription = "Prueba Crashlytics",
-                            tint = MaterialTheme.colorScheme.error
-                        )
+                    // Control de visibilidad del icono de advertencia según la variable de Remote Config 'is_buttom_visible'
+                    if (featureFlags.isButtonVisible || featureFlags.isCrashlyticsTestEnabled) {
+                        IconButton(onClick = { showCrashDialog = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Warning,
+                                contentDescription = "Prueba Crashlytics",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
                     }
                     IconButton(onClick = { showLogoutDialog = true }) {
                         Icon(
@@ -226,6 +240,7 @@ fun Home(
                 NavigationBarItem(
                     selected = selectedTab == 2,
                     onClick = { selectedTab = 2 },
+                    enabled = featureFlags.isStorageEnabled,
                     label = { Text("Fotos") },
                     icon = {
                         Icon(
@@ -275,7 +290,16 @@ fun Home(
                             color = MaterialTheme.colorScheme.onBackground
                         )
 
-                        Spacer(modifier = Modifier.height(24.dp))
+                        // Feature Flag: Premium features badge
+                        if (featureFlags.isPremiumFeaturesEnabled) {
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text(
+                                text = "⭐ Funciones Premium Habilitadas",
+                                color = MaterialTheme.colorScheme.primary,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
 
                         Button(
                             onClick = { showLogoutDialog = true },

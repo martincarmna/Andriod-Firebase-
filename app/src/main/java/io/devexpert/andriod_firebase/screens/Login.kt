@@ -60,6 +60,7 @@ import io.devexpert.andriod_firebase.ui.auth.AuthViewModel
 fun Login(
     analytics: FirebaseAnalytics,
     viewModel: AuthViewModel,
+    isGoogleLoginEnabled: Boolean = true,
     navigateToHome: () -> Unit,
     navigateToRegister: () -> Unit,
     navigateToForgotPassword: () -> Unit
@@ -305,52 +306,57 @@ fun Login(
             )
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        // Feature Flag: Botón Continuar con Google controlado por Remote Config
+        if (isGoogleLoginEnabled) {
+            Spacer(modifier = Modifier.height(12.dp))
 
-        // Botón: Continuar con Google (Despliega SIEMPRE el diálogo de cuentas Google del dispositivo)
-        Button(
-            onClick = {
-                analytics.logEvent("Login_Google") {
-                    param("tipo", "google")
-                }
+            Button(
+                onClick = {
+                    analytics.logEvent("Login_Google") {
+                        param("tipo", "google")
+                    }
 
-                val resId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
-                val webClientId = if (resId != 0) context.resources.getString(resId) else ""
+                    val resId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+                    val webClientId = if (resId != 0) context.resources.getString(resId) else ""
 
-                val gsoBuilder = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                    .requestEmail()
+                    val gsoBuilder = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                        .requestEmail()
 
-                if (webClientId.isNotBlank()) {
-                    gsoBuilder.requestIdToken(webClientId)
-                }
+                    if (webClientId.isNotBlank()) {
+                        gsoBuilder.requestIdToken(webClientId)
+                    }
 
-                val googleSignInClient = GoogleSignIn.getClient(context, gsoBuilder.build())
+                    val googleSignInClient = GoogleSignIn.getClient(context, gsoBuilder.build())
 
-                // Forzar la desconexión del cliente Google previo para que SIEMPRE muestre el selector de cuentas
-                googleSignInClient.signOut().addOnCompleteListener {
+                    // Forzar limpieza de sesión previa de forma asíncrona y lanzar el diálogo de cuentas inmediatamente
+                    try {
+                        googleSignInClient.signOut()
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
                     googleSignInLauncher.launch(googleSignInClient.signInIntent)
-                }
-            },
-            shape = CircleShape,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.White,
-                contentColor = Color(0xFF1F1F1F)
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.ic_google),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = "Continuar con Google",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium
-            )
+                },
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.White,
+                    contentColor = Color(0xFF1F1F1F)
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_google),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Continuar con Google",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(28.dp))
