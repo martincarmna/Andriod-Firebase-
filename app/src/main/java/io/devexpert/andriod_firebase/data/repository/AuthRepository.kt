@@ -6,11 +6,13 @@ import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
 
 /**
  * Repositorio de Autenticación encargado de gestionar la comunicación
- * directa con Firebase Authentication y Google Sign-In.
+ * directa con Firebase Authentication y Google Sign-In de forma asíncrona en Dispatchers.IO.
  */
 class AuthRepository(
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
@@ -24,8 +26,8 @@ class AuthRepository(
     /**
      * Inicia sesión con correo electrónico y contraseña.
      */
-    suspend fun signInWithEmail(email: String, pass: String): Result<FirebaseUser> {
-        return try {
+    suspend fun signInWithEmail(email: String, pass: String): Result<FirebaseUser> = withContext(Dispatchers.IO) {
+        try {
             val authResult = auth.signInWithEmailAndPassword(email, pass).await()
             val user = authResult.user
             if (user != null) {
@@ -41,8 +43,8 @@ class AuthRepository(
     /**
      * Registra un nuevo usuario en Firebase Auth con correo y contraseña.
      */
-    suspend fun signUpWithEmail(email: String, pass: String): Result<FirebaseUser> {
-        return try {
+    suspend fun signUpWithEmail(email: String, pass: String): Result<FirebaseUser> = withContext(Dispatchers.IO) {
+        try {
             val authResult = auth.createUserWithEmailAndPassword(email, pass).await()
             val user = authResult.user
             if (user != null) {
@@ -58,8 +60,8 @@ class AuthRepository(
     /**
      * Envía un correo de recuperación de contraseña al email especificado.
      */
-    suspend fun sendPasswordResetEmail(email: String): Result<Unit> {
-        return try {
+    suspend fun sendPasswordResetEmail(email: String): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
             auth.sendPasswordResetEmail(email).await()
             Result.success(Unit)
         } catch (e: Exception) {
@@ -70,8 +72,8 @@ class AuthRepository(
     /**
      * Inicia sesión de manera anónima en Firebase.
      */
-    suspend fun signInAnonymously(): Result<FirebaseUser> {
-        return try {
+    suspend fun signInAnonymously(): Result<FirebaseUser> = withContext(Dispatchers.IO) {
+        try {
             val authResult = auth.signInAnonymously().await()
             val user = authResult.user
             if (user != null) {
@@ -87,8 +89,8 @@ class AuthRepository(
     /**
      * Inicia sesión con Google mediante el idToken devuelto por el diálogo de Google Sign-In.
      */
-    suspend fun signInWithGoogle(idToken: String): Result<FirebaseUser> {
-        return try {
+    suspend fun signInWithGoogle(idToken: String): Result<FirebaseUser> = withContext(Dispatchers.IO) {
+        try {
             val credential = GoogleAuthProvider.getCredential(idToken, null)
             val authResult = auth.signInWithCredential(credential).await()
             val user = authResult.user

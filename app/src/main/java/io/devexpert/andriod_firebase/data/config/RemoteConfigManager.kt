@@ -13,7 +13,8 @@ import io.devexpert.andriod_firebase.data.model.FeatureFlags
 
 /**
  * Gestor centralizado para Firebase Remote Config.
- * Administra la inicialización, sincronización en tiempo real y lectura de Feature Flags.
+ * Administra la inicialización, sincronización en tiempo real y lectura de Feature Flags
+ * de forma asíncrona y optimizada para evitar bloqueos del hilo principal.
  */
 class RemoteConfigManager private constructor() {
 
@@ -54,7 +55,9 @@ class RemoteConfigManager private constructor() {
         }
 
         remoteConfig.setConfigSettingsAsync(configSettings)
-        remoteConfig.setDefaultsAsync(R.xml.remote_config_defaults)
+        remoteConfig.setDefaultsAsync(R.xml.remote_config_defaults).addOnCompleteListener {
+            onConfigUpdated?.invoke()
+        }
 
         fetchAndActivateConfig { _ ->
             onConfigUpdated?.invoke()
@@ -129,32 +132,17 @@ class RemoteConfigManager private constructor() {
     }
 
     fun isButtonVisible(): Boolean {
-        val all = remoteConfig.all
-        if (all.containsKey(KEY_IS_BUTTOM_VISIBLE)) {
-            return remoteConfig.getBoolean(KEY_IS_BUTTOM_VISIBLE)
-        }
-        if (all.containsKey("is_button_visible")) {
-            return remoteConfig.getBoolean("is_button_visible")
-        }
-        return remoteConfig.getBoolean(KEY_IS_BUTTOM_VISIBLE)
+        return remoteConfig.getBoolean(KEY_IS_BUTTOM_VISIBLE) || remoteConfig.getBoolean("is_button_visible")
     }
 
     fun isLoginGoogleEnabled(): Boolean {
-        val all = remoteConfig.all
-        return if (all.containsKey(KEY_LOGIN_GOOGLE_ENABLED)) {
-            remoteConfig.getBoolean(KEY_LOGIN_GOOGLE_ENABLED)
-        } else {
-            true
-        }
+        val rawValue = remoteConfig.getString(KEY_LOGIN_GOOGLE_ENABLED)
+        return if (rawValue.isBlank()) true else remoteConfig.getBoolean(KEY_LOGIN_GOOGLE_ENABLED)
     }
 
     fun isStorageEnabled(): Boolean {
-        val all = remoteConfig.all
-        return if (all.containsKey(KEY_STORAGE_ENABLED)) {
-            remoteConfig.getBoolean(KEY_STORAGE_ENABLED)
-        } else {
-            true
-        }
+        val rawValue = remoteConfig.getString(KEY_STORAGE_ENABLED)
+        return if (rawValue.isBlank()) true else remoteConfig.getBoolean(KEY_STORAGE_ENABLED)
     }
 
     fun isCrashlyticsTestEnabled(): Boolean = remoteConfig.getBoolean(KEY_CRASHLYTICS_TEST_ENABLED)
